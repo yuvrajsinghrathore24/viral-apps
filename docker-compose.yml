@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: playpredict-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: playpredict-api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - REDIS_BROKER=redis://redis:6379/0
+      - REDIS_BACKEND=redis://redis:6379/1
+      # Connect to host Windows machine Postgres from inside Docker
+      - DATABASE_URL=postgresql://postgres:yuvraj%402003@host.docker.internal:5432/viral-apps
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./assets:/assets
+      - ./backend/app:/app/app
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: playpredict-worker
+    # Run Celery with prefork pool and explicitly set concurrency to 4
+    command: celery -A app.tasks.celery_tasks.celery_app worker --loglevel=info --concurrency=4
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - REDIS_BROKER=redis://redis:6379/0
+      - REDIS_BACKEND=redis://redis:6379/1
+      # Connect to host Windows machine Postgres from inside Docker
+      - DATABASE_URL=postgresql://postgres:yuvraj%402003@host.docker.internal:5432/viral-apps
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./assets:/assets
+      - ./backend/app:/app/app
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: playpredict-prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    depends_on:
+      - api
+    restart: unless-stopped

@@ -1,0 +1,32 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "catboost>=1.2.10",
+    "celery>=5.6.3",
+    "evidently>=0.7.21",
+    "fastapi>=0.136.1",
+    "google-play-scraper>=1.2.7",
+    "joblib>=1.5.3",
+    "lightgbm>=4.6.0",
+    "numpy>=2.4.6",
+    "pandas>=3.0.3",
+    "prometheus-client>=0.25.0",
+    "psycopg2-binary>=2.9.12",
+    "redis>=7.4.0",
+    "scikit-learn>=1.8.0",
+    "slowapi>=0.1.9",
+    "torch>=2.12.0",
+    "transformers>=5.8.1",
+    "uvicorn>=0.47.0",
+    "xgboost>=3.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "dvc>=3.67.1",
+    "pytest>=9.0.3",
+]
